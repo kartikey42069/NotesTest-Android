@@ -4,6 +4,8 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.lifecycle.ViewModel
 
+
+
 class NoteViewModel: ViewModel() {
     val myNotes=
         mutableStateListOf(Note("DSA","Do this daily"),
@@ -12,6 +14,12 @@ class NoteViewModel: ViewModel() {
 
         )
 
+    fun removeNotes(note: Note){
+        myNotes.remove(note);
+    }
+
 
 
 }
+
+
