@@ -18,6 +18,13 @@ class NoteViewModel: ViewModel() {
         myNotes.remove(note);
     }
 
+    fun toggleNoteDone(note:Note){
+        val index=myNotes.indexOf(note)
+        if(index!=-1){
+            myNotes[index]=note.copy(isDone = !note.isDone)
+        }
+    }
+
 
 
 }

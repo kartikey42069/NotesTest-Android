@@ -1,5 +1,6 @@
 package com.example.notestest
 
+import android.R
 import android.icu.text.CaseMap
 import android.os.Bundle
 import androidx.activity.ComponentActivity
@@ -7,6 +8,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.arch.core.internal.SafeIterableMap
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,6 +27,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -44,7 +47,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusModifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ModifierLocalBeyondBoundsLayout
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 
@@ -120,7 +125,8 @@ class MainActivity : ComponentActivity() {
                         items(myNotes){ note->
                             NoteItem(
                                 note = note,
-                                onRemove = { viewModel.removeNotes(note) }
+                                onRemove = { viewModel.removeNotes(note) },
+                                onToggle = {viewModel.toggleNoteDone(note)}
                             )
 
                         }
@@ -137,13 +143,13 @@ class MainActivity : ComponentActivity() {
 
 
 
-data class Note(val Title:String,val Description: String)
+data class Note(val Title:String,val Description: String, var isDone: Boolean=false)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun NoteItem(note: Note, onRemove:()-> Unit){
+fun NoteItem(note: Note, onRemove:()-> Unit, onToggle:()->Unit){
     Card(
-        modifier = Modifier.fillMaxWidth().padding(8.dp),
+        modifier = Modifier.fillMaxWidth().padding(8.dp).clickable{onToggle()},
         elevation = CardDefaults.cardElevation(4.dp)
     ) {
         Row(
@@ -151,8 +157,14 @@ fun NoteItem(note: Note, onRemove:()-> Unit){
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                Text(text=note.Title, fontWeight = FontWeight.Bold)
-                Text(text=note.Description)
+                Text(text=note.Title, fontWeight = FontWeight.Bold,
+                    style = if (note.isDone) TextStyle(textDecoration = TextDecoration.LineThrough)
+                else LocalTextStyle.current
+                )
+                Text(text=note.Description,
+                    style = if(note.isDone) TextStyle(textDecoration = TextDecoration.LineThrough)
+                else LocalTextStyle.current)
+
                 
             }
 
