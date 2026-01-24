@@ -13,3 +13,6 @@
 .externalNativeBuild
 .cxx
 local.properties
+#Backend ignores
+NotesBackend/node_modules/
+NotesBackend/.env
