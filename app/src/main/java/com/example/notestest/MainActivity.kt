@@ -29,6 +29,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -54,6 +55,12 @@ class MainActivity : ComponentActivity() {
             val notesList= viewModel.notesList
             var title by rememberSaveable { mutableStateOf("") }
             var description by rememberSaveable { mutableStateOf("") }
+
+            LaunchedEffect(Unit) {
+                viewModel.fetchNotes()
+            }
+
+
 
 
 
@@ -130,9 +137,9 @@ class MainActivity : ComponentActivity() {
     }
 
 
+
+
 }
-
-
 
 
 

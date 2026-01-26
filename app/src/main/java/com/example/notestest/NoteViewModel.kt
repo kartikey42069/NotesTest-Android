@@ -12,10 +12,9 @@ class NoteViewModel : ViewModel() {
     fun addNote(title: String, description: String) {
         val newNote = Note(title = title, description = description, isDone = false)
 
-        // This creates the network 'ticket'
         val call = RetrofitClient.instance.addNote(newNote)
 
-        // This actually sends the ticket to the server in the background
+
         call.enqueue(object : retrofit2.Callback<Note> {
             override fun onResponse(call: retrofit2.Call<Note>, response: retrofit2.Response<Note>) {
                 if (response.isSuccessful) {
@@ -34,20 +33,54 @@ class NoteViewModel : ViewModel() {
         })
     }
 
+    fun fetchNotes() {
+
+        val call = RetrofitClient.instance.getNotes()
+
+        call.enqueue(object : retrofit2.Callback<List<Note>> {
+            override fun onResponse(call: retrofit2.Call<List<Note>>, response: retrofit2.Response<List<Note>>) {
+                if (response.isSuccessful) {
+                    response.body()?.let { cloudNotes ->
+
+                        notesList.clear()
+                        notesList.addAll(cloudNotes)
+                        println("Fetch Success: ${cloudNotes.size} notes loaded")
+                    }
+                } else {
+                    println("Fetch Error: ${response.code()}")
+                }
+            }
+
+            override fun onFailure(call: retrofit2.Call<List<Note>>, t: Throwable) {
+                println("Fetch Failed: ${t.message}")
+            }
+        })
+    }
+
 
     fun removeNotes(note: Note) {
-        viewModelScope.launch {
-            try {
 
-                notesList.remove(note)
+        val noteId=note.id ?: return
 
 
-                println("Removed note: ${note.title}")
-            } catch (e: Exception) {
-                println("Error removing note: ${e.message}")
+        val call = RetrofitClient.instance.deleteNote(noteId)
+
+        call.enqueue(object : retrofit2.Callback<Void> {
+            override fun onResponse(call: retrofit2.Call<Void>, response: retrofit2.Response<Void>) {
+                if (response.isSuccessful) {
+                    notesList.remove(note)
+                    println("Success: Deleted from Cloud!")
+                } else {
+                    println("Delete Error: ${response.code()}")
+                }
             }
-        }
+
+            override fun onFailure(call: retrofit2.Call<Void>, t: Throwable) {
+                println("Delete Failed: ${t.message}")
+            }
+        })
     }
+
 
 
     fun toggleNoteDone(note: Note) {

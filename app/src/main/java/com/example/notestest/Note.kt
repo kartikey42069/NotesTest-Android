@@ -1,9 +1,12 @@
 package com.example.notestest
 
+import com.google.gson.annotations.SerializedName
+
 
 
 data class Note(
-    val _id: String?=null,
+
+    @SerializedName("_id") val id: String?=null,
     val title: String,
     val description: String,
     val isDone: Boolean=false,
