@@ -7,6 +7,8 @@ import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.Path
+import retrofit2.http.PUT
+
 
 
 interface ApiService {
@@ -18,4 +20,7 @@ interface ApiService {
 
     @DELETE("api/notes/{id}")
     fun deleteNote(@Path("id") id: String) : Call<Void>
+
+    @PUT("api/notes/{id}")
+    fun updateNote(@Path("id") id: String, @Body note: Note): Call<Note>
 }

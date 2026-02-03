@@ -4,6 +4,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
+import retrofit2.Retrofit
 
 class NoteViewModel : ViewModel() {
 
@@ -84,14 +85,29 @@ class NoteViewModel : ViewModel() {
 
 
     fun toggleNoteDone(note: Note) {
-        val index = notesList.indexOf(note)
-        if (index != -1) {
+        val noteId=note.id?: return
+        val updatedStatus= !note.isDone
 
-            val updatedNote = note.copy(isDone = !note.isDone)
-            notesList[index] = updatedNote
+        val updatedNote= note.copy(isDone = updatedStatus)
 
+        val call= RetrofitClient.instance.updateNote(noteId,updatedNote)
 
-        }
+        call.enqueue(object : retrofit2.Callback<Note> {
+            override fun onResponse(call: retrofit2.Call<Note>, response: retrofit2.Response<Note>) {
+                if (response.isSuccessful) {
+                    // Only update the UI list if the server confirms it saved!
+                    val index = notesList.indexOf(note)
+                    if (index != -1) {
+                        notesList[index] = updatedNote
+                    }
+                    println("Success: Toggle synced to Cloud!")
+                }
+            }
+
+            override fun onFailure(call: retrofit2.Call<Note>, t: Throwable) {
+                println("Update Failed: Check your server connection.")
+            }
+        })
     }
 }
 
