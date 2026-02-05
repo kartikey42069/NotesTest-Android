@@ -13,8 +13,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -52,6 +54,20 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             val viewModel: NoteViewModel= viewModel()
+            var searchQuery by rememberSaveable { mutableStateOf("") }
+
+// 3. Use the 'viewModel' instance you already created, NOT the function viewModel()
+            val filteredNotes = if (searchQuery.isEmpty()) {
+                viewModel.notesList
+            } else {
+                viewModel.notesList.filter {
+                    it.title.contains(searchQuery, ignoreCase = true) ||
+                            it.description.contains(searchQuery, ignoreCase = true)
+                }
+            }
+
+
+
             val notesList= viewModel.notesList
             var title by rememberSaveable { mutableStateOf("") }
             var description by rememberSaveable { mutableStateOf("") }
@@ -99,6 +115,15 @@ class MainActivity : ComponentActivity() {
                         label = {Text("Description")},
 
                     )
+                    OutlinedTextField(
+                        value = searchQuery,
+                        onValueChange = { searchQuery = it },
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                        label = { Text("Search your notes...") },
+                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                        shape = RoundedCornerShape(12.dp),
+                        singleLine = true
+                    )
 
                     Button(
                         onClick = {
@@ -119,7 +144,7 @@ class MainActivity : ComponentActivity() {
 
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        items(viewModel.notesList){ note->
+                        items(filteredNotes){ note->
                             NoteItem(
                                 note = note,
                                 onRemove = { viewModel.removeNotes(note) },
