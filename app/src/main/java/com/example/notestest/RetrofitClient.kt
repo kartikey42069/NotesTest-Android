@@ -7,7 +7,7 @@ import retrofit2.converter.gson.GsonConverterFactory
 
 object RetrofitClient {
     // 10.0.2.2 is the special IP to talk to your laptop from the emulator
-    private const val BASE_URL = "http://10.0.2.2:5000/"
+    private const val BASE_URL = "https://notestest-pv4k.onrender.com/"
 
     val instance: ApiService by lazy {
         Retrofit.Builder()
